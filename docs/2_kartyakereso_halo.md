@@ -30,6 +30,9 @@ viszont nem:
 Kézzel írt szabályokkal ezt nem lehet minden helyzetre megoldani. Egy neurális háló viszont
 **példákból megtanulja**, hogyan néz ki egy kártya, akármilyen a háttér.
 
+> A próbálkozások teljes listája (mi nem működött, miért) és az utólagos összehasonlítás:
+> [3. dokumentum: Próbálkozások, zsákutcák és döntések](3_probalkozasok_es_dontesek.md)
+
 **Miért nem egy kész modell?** Az interneten elérhető kártyadetektorok (pl. YOLO-modellek) magukat a
 lapokat ismerik fel (52 osztály), így a saját CNN-ünkre nem lenne szükség, és ismeretlen forrásból
 származnak. Mi csak a kártya **helyét** akartuk megtalálni, a felismerést a saját hálónk végzi.
@@ -162,10 +165,13 @@ Fejlesztés közben az egyes lépések hatása ugyanazon a felvételen (two of s
 
 | Változat | Helyesen kiírt képkockák |
 |---|---|
-| csak OpenCV-s kártyakeresés | 0 |
-| + kártyakereső háló | 0 (megtalálta, de a CNN bizonytalan volt) |
-| + finomhangolt lapfelismerő | 30 |
+| OpenCV-s kártyakeresés + notebook CNN | 0 |
+| kártyakereső háló + notebook CNN | 0 (megtalálta, de a CNN bizonytalan volt) |
+| kártyakereső háló + finomhangolt CNN | 30 |
 | + optikai áramlás és élesség-súlyozás | 36 |
+| *(összehasonlításként: OpenCV-s kártyakeresés + finomhangolt CNN + követés)* | *19* |
+
+Az OpenCV-s és a hálós kártyakeresés részletes összevetése: [3. dokumentum, 3.5](3_probalkozasok_es_dontesek.md#35-utólagos-összehasonlítás-megérte-a-háló).
 
 **Korlátok:** nagyon gyors mozgásnál a kártyán lévő pontok is elmosódnak, ilyenkor az optikai áramlás sem
 tud mibe kapaszkodni. Egymást takaró kártyáknál a maszk összeolvad. Legjobban akkor működik, ha a kártya

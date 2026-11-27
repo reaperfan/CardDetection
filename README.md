@@ -21,6 +21,7 @@ megtalálja és felismeri a kártyákat.
 | [`card_classification.ipynb`](card_classification.ipynb) | **A beadandó**: adatfeltárás, tisztítás, előfeldolgozás, a CNN felépítése, tanítása és kiértékelése (a kimenetek mentve) |
 | [`docs/1_lapfelismero_cnn.md`](docs/1_lapfelismero_cnn.md) | **Részletes leírás az 1. hálóról** (lapfelismerő CNN): mit, miért, hogyan |
 | [`docs/2_kartyakereso_halo.md`](docs/2_kartyakereso_halo.md) | **Részletes leírás a 2. hálóról** (kártyakereső) és a webkamerás rendszerről |
+| [`docs/3_probalkozasok_es_dontesek.md`](docs/3_probalkozasok_es_dontesek.md) | **Próbálkozások és zsákutcák**: mely módszerek nem működtek (élkeresés, küszöbölés, kontúrok…), miért, és miért lett a megoldás egy második háló |
 | [`webcam_app.py`](webcam_app.py) | webkamerás alkalmazás |
 | [`train_detector.py`](train_detector.py) | a kártyakereső háló tanítása generált képeken |
 | [`finetune_webcam.py`](finetune_webcam.py) | a lapfelismerő finomhangolása webkamerás képekhez |
@@ -103,10 +104,22 @@ dizájnú lapoknál fordulnak elő, és ilyenkor a modell biztossága is alacson
 
 ### 2. háló: kártyakereső (transfer learning)
 
-A hagyományos OpenCV-s kártyakeresés (élkeresés, kontúrok) valódi webkamerán nem működött: az ujj eltakarja
-a kártya szélét, a világos fal összefolyik a kártyával, a bemozdult képen nincsenek élek. Ezért egy
-**szegmentáló hálót** tanítottunk: a torchvision **LRASPP MobileNetV3** modelljét, **ImageNet-en
-előtanított** gerinccel (3,2 M paraméter).
+Először hagyományos OpenCV-s módszerekkel kerestük a kártyát (Canny élkeresés, Otsu-küszöbölés, kontúrok,
+CLAHE-alapú régiók). Ezek valódi webkamerán nem működtek megbízhatóan: az ujj eltakarja a kártya szélét,
+a világos fal összefolyik a kártyával, a bemozdult képen nincsenek élek, és minden javítás egy másik
+esetet rontott el. Ezért egy **szegmentáló hálót** tanítottunk: a torchvision **LRASPP MobileNetV3**
+modelljét, **ImageNet-en előtanított** gerinccel (3,2 M paraméter).
+
+![OpenCV-s maszkok vs. a háló maszkja](docs/images/opencv_vs_nn.png)
+
+| Ugyanazon a valódi felvételen, ugyanazzal a lapfelismerővel | OpenCV | Háló |
+|---|---|---|
+| kicsi, elmosódott kártya (two of spades, 90 képkocka) | 19 helyes | **36 helyes** |
+| hamis találat kártya nélkül | 1 | **0** |
+| feldolgozási idő | 42–74 ms | **23–32 ms** |
+
+A próbálkozások teljes listája, a zsákutcák és a döntés indoklása:
+**[docs/3_probalkozasok_es_dontesek.md](docs/3_probalkozasok_es_dontesek.md)**.
 
 Kézzel jelölt adat nem volt, ezért **generáltuk**: beltéri fotókra ferdén ráillesztett kártyák, „ujjak”,
 elmosódás, zaj. Mivel mi tesszük oda a kártyát, a pontos maszk (címke) is megvan.
