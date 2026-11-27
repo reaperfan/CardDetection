@@ -1,0 +1,11 @@
+.venv/
+.claude/
+__pycache__/
+.ipynb_checkpoints/
+webcam_capture.jpg
+webcam_raw.jpg
+recording/
+recordings/
+card_detector_v1.pt
+data/
+beadando_kovetelmeny.pdf

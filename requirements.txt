@@ -1,0 +1,12 @@
+# PyTorch CUDA-val: pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+torch
+torchvision
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+opencv-python
+pillow
+kagglehub
+jupyter
